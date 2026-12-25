@@ -67,6 +67,7 @@
     .mt-0\.5 { margin-top: 0.125rem; }
     .mt-1 { margin-top: 0.25rem; }
     .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
     .mt-2\.5 { margin-top: 0.625rem; }
     .mt-3 { margin-top: 0.75rem; }
     .mt-4 { margin-top: 1rem; }
@@ -76,6 +77,7 @@
     .right-3 { right: 0.75rem; }
     .top-24 { top: 6rem; }
     .top-1\/2 { top: 50%; }
+    .bottom-2 { bottom: 0.5rem; }
     .left-1\/2 { left: 50%; }
     .-translate-x-1\/2 { transform: translateX(-50%); }
     .-translate-y-1\/2 { transform: translateY(-50%); }
@@ -90,6 +92,7 @@
     .border { border-width: 1px; border-style: solid; }
     .border-slate-700\/70 { border-color: rgba(51, 65, 85, 0.7); }
     .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-sky-400\/50 { border-color: rgba(56, 189, 248, 0.5); }
     .border-emerald-400\/50 { border-color: rgba(52, 211, 153, 0.5); }
     .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.4); }
     .border-amber-400\/50 { border-color: rgba(251, 191, 36, 0.5); }
@@ -98,6 +101,8 @@
     .bg-slate-950\/60 { background-color: rgba(2, 6, 23, 0.6); }
     .bg-slate-950\/90 { background-color: rgba(2, 6, 23, 0.9); }
     .bg-slate-700\/80 { background-color: rgba(51, 65, 85, 0.8); }
+    .bg-slate-800\/80 { background-color: rgba(30, 41, 59, 0.8); }
+    .bg-sky-500\/20 { background-color: rgba(14, 165, 233, 0.2); }
     .bg-emerald-500 { background-color: #10b981; }
     .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
     .bg-amber-400 { background-color: #fbbf24; }
@@ -153,6 +158,7 @@
     .hover\:bg-emerald-500\/30:hover { background-color: rgba(16, 185, 129, 0.3); }
     .hover\:bg-emerald-400:hover { background-color: #34d399; }
     .hover\:bg-amber-300:hover { background-color: #fcd34d; }
+    .hover\:bg-slate-700\/80:hover { background-color: rgba(51, 65, 85, 0.8); }
     .active\:scale-95:active { transform: scale(0.95); }
     button { cursor: pointer; }
 
@@ -172,15 +178,15 @@
 
   <!-- Górny pasek z tytułem i statusem -->
   <header class="pointer-events-none fixed top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-20 flex flex-wrap items-start justify-between gap-3">
-    <div class="pointer-events-auto panel-blur border border-slate-00/70 rounded-2xl px-4 py-3 shadow-2xl max-w-md">
+    <div class="pointer-events-auto panel-blur border border-slate-700/70 rounded-2xl px-4 py-3 shadow-2xl max-w-md">
       <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-sky-400 font-semibold">
         Fizyka • Astronomia • Grawitacja
       </p>
-	  
+      
       <h1 id="stage-title" class="text-base sm:text-lg font-bold text-white leading-snug mt-0.5">
         Etap 1: Zestrzel 4 planety wewnętrzne!
       </h1>
-      <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+      <p id="stage-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
         Masz <strong class="text-amber-300">5 strzałów</strong>. Strzelaj z <strong class="text-sky-300">pasa asteroid</strong>. Trafienie w Słońce lub planetę daje <strong class="text-emerald-300">+1 strzał</strong>!
       </p>
       <div class="mt-2.5 flex items-center gap-2">
@@ -197,14 +203,18 @@
           class="w-16 rounded-xl bg-slate-900/90 border border-slate-700/80 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 text-center focus:outline-none focus:border-sky-400"
         />
       </div>
-	  <center>&copy Wacław Libront * Bobowa 2026</center>
     </div>
 
     <!-- Licznik / status gry -->
     <div id="status-box" class="pointer-events-auto panel-blur border border-slate-700/70 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3">
       <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Planety</div>
+        <div id="hit-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Planety</div>
         <div id="hit-count" class="text-lg font-bold text-amber-300 leading-none mt-0.5">0/4</div>
+      </div>
+      <div id="max-sep" class="h-8 w-px bg-slate-700/80 hidden"></div>
+      <div id="max-box" class="hidden">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Max</div>
+        <div id="max-count" class="text-lg font-bold text-emerald-300 leading-none mt-0.5">0%</div>
       </div>
       <div class="h-8 w-px bg-slate-700/80"></div>
       <div>
@@ -226,7 +236,6 @@
       >
         Etap od początku
       </button>
-	  
     </div>
   </header>
 
@@ -265,7 +274,7 @@
     </div>
   </div>
 
-  <!-- Modal po ukończeniu 2. etapu (prośba o zrzut ekranu) -->
+  <!-- Modal po ukończeniu 2. etapu (prośba o zrzut ekranu + przejście do Etapu 3) -->
   <div
     id="stage2-modal"
     class="pointer-events-none fixed right-3 top-1/2 -translate-y-1/2 sm:right-4 z-40 hidden w-[300px] sm:w-[320px]"
@@ -280,10 +289,44 @@
         Łącznie zużyte strzały: <strong id="stage2-shots-used" class="text-amber-300">0</strong>
       </p>
       <div class="mt-3 rounded-xl bg-amber-500/15 border border-amber-400/40 px-3 py-2 text-xs font-medium text-amber-200">
-        Zrób teraz <strong>zrzut ekranu</strong> jako potwierdzenie ukończenia całego zadania!
+        Zrób teraz <strong>zrzut ekranu</strong> jako potwierdzenie ukończenia Etapu 2!
       </div>
       <button
+        id="btn-stage3"
+        type="button"
+        class="mt-4 w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 transition active:scale-95"
+      >
+        Przejdź do Etapu 3: Wyzwanie
+      </button>
+      <button
         id="btn-restart-all"
+        type="button"
+        class="mt-2 w-full rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2 text-xs font-bold text-slate-950 transition active:scale-95"
+      >
+        Zagraj ponownie (Etap 1)
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal po ukończeniu 3. etapu (Wyzwanie Ziemia–Księżyc) -->
+  <div
+    id="stage3-modal"
+    class="pointer-events-none fixed right-3 top-1/2 -translate-y-1/2 sm:right-4 z-40 hidden w-[300px] sm:w-[320px]"
+  >
+    <div class="pointer-events-auto panel-blur rounded-2xl border border-sky-400/50 bg-slate-950/60 p-5 text-center shadow-2xl">
+      <div class="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-sky-500/20 text-xl">
+        🛰️
+      </div>
+      <h2 class="text-lg font-bold text-white">Wyzwanie ukończone!</h2>
+      <p class="mt-1.5 text-xs text-slate-200 leading-relaxed">
+        Brawo! Twój satelita wszedł na stabilną orbitę wokół Księżyca.<br />
+        Zużyte strzały w Etapie 3: <strong id="stage3-shots-used" class="text-amber-300">0</strong>
+      </p>
+      <div class="mt-3 rounded-xl bg-amber-500/15 border border-amber-400/40 px-3 py-2 text-xs font-medium text-amber-200">
+        Zrób teraz <strong>zrzut ekranu</strong> jako potwierdzenie ukończenia wyzwania!
+      </div>
+      <button
+        id="btn-restart-from-stage3"
         type="button"
         class="mt-4 w-full rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2 text-xs font-bold text-slate-950 transition active:scale-95"
       >
@@ -297,23 +340,45 @@
       const canvas = document.getElementById('sim-canvas');
       const ctx = canvas.getContext('2d');
 
+      const hitLabelEl = document.getElementById('hit-label');
       const hitCountEl = document.getElementById('hit-count');
+      const maxSepEl = document.getElementById('max-sep');
+      const maxBoxEl = document.getElementById('max-box');
+      const maxCountEl = document.getElementById('max-count');
       const shotsCountEl = document.getElementById('shots-count');
       const statusTextEl = document.getElementById('status-text');
       const stageTitleEl = document.getElementById('stage-title');
+      const stageDescEl = document.getElementById('stage-desc');
       const btnNewGame = document.getElementById('btn-new-game');
       const studentNameEl = document.getElementById('student-name');
       const studentNumberEl = document.getElementById('student-number');
       const impactToast = document.getElementById('impact-toast');
+
       const stage1Modal = document.getElementById('stage1-modal');
       const stage1ShotsUsedEl = document.getElementById('stage1-shots-used');
       const btnNextStage = document.getElementById('btn-next-stage');
+
       const stage2Modal = document.getElementById('stage2-modal');
       const stage2ShotsUsedEl = document.getElementById('stage2-shots-used');
+      const btnStage3 = document.getElementById('btn-stage3');
       const btnRestartAll = document.getElementById('btn-restart-all');
+
+      const stage3Modal = document.getElementById('stage3-modal');
+      const stage3ShotsUsedEl = document.getElementById('stage3-shots-used');
+      const btnRestartFromStage3 = document.getElementById('btn-restart-from-stage3');
 
       // Stała grawitacyjna w jednostkach symulacji (1 jednostka = 1 au)
       const G_SUN = 1.0;
+
+      // Parametry fizyki dla Etapu 3 (układ Ziemia–Księżyc)
+      const R_MOON = 1.0;             // odległość Ziemia–Księżyc w jednostkach świata Etapu 3
+      const MOON_CAPTURE_R = 0.45;    // promień strefy dominacji grawitacyjnej Księżyca (0.45 * R_MOON)
+      const EARTH_LAUNCH_MIN = 0.14;  // minimalna odległość startu satelity od środka Ziemi
+      const EARTH_LAUNCH_MAX = 0.48;  // maksymalna odległość startu satelity od środka Ziemi
+      const G_EARTH = 1.0;
+      const G_MOON = 0.14;
+      const MOON_OMEGA = 0.24;        // prędkość kątowa Księżyca w Etapie 3 (rad/s w czasie symulacji)
+      const REQUIRED_MOON_ORBITS = 10; // liczba pełnych okrążeń wymaganych do zaliczenia wyzwania
 
       // Wewnętrzne i zewnętrzne planety (dane na podstawie tabeli z podręcznika)
       const INNER_PLANETS = [
@@ -348,14 +413,20 @@
         alpha: Math.random() * 0.45 + 0.4
       }));
 
-      let stage = 1; // 1 = układ wewnętrzny, 2 = układ zewnętrzny
+      let stage = 1; // 1 = układ wewnętrzny, 2 = układ zewnętrzny, 3 = wyzwanie Ziemia–Księżyc
       let PLANETS = INNER_PLANETS;
+
+      // Stan układu Ziemia–Księżyc (Etap 3)
+      let moonAngle = 0.35;
+      let stage3ShotsUsed = 0;
+      let stage3BestProgress = 0; // 0..1 (bieżący procent)
+      let stage3MaxProgress = 0;  // 0..1 (maksymalny osiągnięty procent w Etapie 3)
 
       // Stan symulacji
       let width = 0;
       let height = 0;
-      let scale = 180; // piksele na 1 au
-      let targetScale = 180; // docelowa skala do płynnego zoom-out przy przejściu do Etapu 2
+      let scale = 180; // piksele na jednostkę świata
+      let targetScale = 180;
       let centerX = 0;
       let centerY = 0;
 
@@ -382,6 +453,12 @@
         alpha: Math.random() * 0.65 + 0.2
       }));
 
+      function computeTargetScale() {
+        if (stage === 1) return Math.min(width, height) * 0.26;
+        if (stage === 2) return (Math.min(width, height) * 0.42) / 36;
+        return Math.min(width, height) * 0.30; // Etap 3: orbita Księżyca dobrze widoczna na środku ekranu
+      }
+
       function resize() {
         width = canvas.clientWidth = window.innerWidth;
         height = canvas.clientHeight = window.innerHeight;
@@ -389,18 +466,29 @@
         canvas.height = height;
         centerX = width / 2;
         centerY = height / 2;
-        // W etapie 2 (do 30,07 au + pas Kuipera) dopasowujemy skalę tak, by cały pas za Neptunem był widoczny
-        targetScale = stage === 1
-          ? Math.min(width, height) * 0.26
-          : (Math.min(width, height) * 0.42) / 36;
+        targetScale = computeTargetScale();
         scale = targetScale;
       }
 
       function updateLegend() {
         if (stage === 1) {
           stageTitleEl.textContent = 'Etap 1: Zestrzel 4 planety wewnętrzne!';
-        } else {
+          stageDescEl.innerHTML = 'Masz <strong class="text-amber-300">5 strzałów</strong>. Strzelaj z <strong class="text-sky-300">pasa asteroid</strong>. Trafienie w Słońce lub planetę daje <strong class="text-emerald-300">+1 strzał</strong>!';
+          hitLabelEl.textContent = 'Planety';
+          maxSepEl.classList.add('hidden');
+          maxBoxEl.classList.add('hidden');
+        } else if (stage === 2) {
           stageTitleEl.textContent = 'Etap 2: Zestrzel 4 planety zewnętrzne!';
+          stageDescEl.innerHTML = 'Masz <strong class="text-amber-300">5 strzałów</strong>. Strzelaj z <strong class="text-sky-300">pasa asteroid</strong> lub za Neptunem. Trafienie daje <strong class="text-emerald-300">+1 strzał</strong>!';
+          hitLabelEl.textContent = 'Planety';
+          maxSepEl.classList.add('hidden');
+          maxBoxEl.classList.add('hidden');
+        } else {
+          stageTitleEl.textContent = 'Etap 3: Wyzwanie — orbita wokół Księżyca!';
+          stageDescEl.innerHTML = 'Wystrzel satelitę z <strong class="text-sky-300">orbity Ziemi</strong> tak, aby wszedł na stabilną orbitę wokół <strong class="text-amber-300">Księżyca</strong>.';
+          hitLabelEl.textContent = 'Orbita';
+          maxSepEl.classList.remove('hidden');
+          maxBoxEl.classList.remove('hidden');
         }
       }
 
@@ -409,8 +497,16 @@
       }
 
       function updateHud() {
-        hitCountEl.textContent = `${hitCount}/${PLANETS.length}`;
-        shotsCountEl.textContent = `${shotsLeft}`;
+        if (stage === 3) {
+          const pct = Math.min(100, Math.round(stage3BestProgress * 100));
+          const maxPct = Math.min(100, Math.round(stage3MaxProgress * 100));
+          hitCountEl.textContent = `${pct}%`;
+          maxCountEl.textContent = `${maxPct}%`;
+          shotsCountEl.textContent = `${shotsLeft}`;
+        } else {
+          hitCountEl.textContent = `${hitCount}/${PLANETS.length}`;
+          shotsCountEl.textContent = `${shotsLeft}`;
+        }
       }
 
       function startStage2() {
@@ -424,15 +520,56 @@
           p.destroyed = false;
           p.angle = [0.6, 2.5, 4.1, 5.5][idx];
         });
-        // Ustawiamy docelową skalę bez natychmiastowego skoku, aby uczeń zobaczył oddalanie
-        targetScale = (Math.min(width, height) * 0.42) / 36;
+        targetScale = computeTargetScale();
         updateLegend();
         updateHud();
         statusTextEl.textContent = 'Etap 2! Oddalamy widok do planet zewnętrznych...';
         showToast('Oddalamy widok — zobacz różnicę w odległościach!');
       }
 
+      function startStage3() {
+        stage = 3;
+        moonAngle = 0.35;
+        stage3ShotsUsed = 0;
+        stage3BestProgress = 0;
+        stage3MaxProgress = 0;
+        shotsLeft = MAX_SHOTS;
+        gameOver = false;
+        paused = false;
+        comets = [];
+        particles = [];
+        stage1Modal.classList.add('hidden');
+        stage1Modal.classList.remove('flex');
+        stage2Modal.classList.add('hidden');
+        stage2Modal.classList.remove('flex');
+        stage3Modal.classList.add('hidden');
+        stage3Modal.classList.remove('flex');
+        targetScale = computeTargetScale();
+        scale = targetScale;
+        updateLegend();
+        updateHud();
+        statusTextEl.textContent = hasStudentData()
+          ? 'Wyzwanie: wystrzel satelitę z pierścienia Ziemi!'
+          : 'Wpisz imię, nazwisko i nr';
+        showToast('Etap 3: Wprowadź satelitę na stabilną orbitę Księżyca!');
+      }
+
       function checkGameEnd() {
+        if (stage === 3) {
+          if (stage3BestProgress >= 1.0 && !gameOver) {
+            stage3MaxProgress = 1.0;
+            updateHud();
+            gameOver = true;
+            paused = true;
+            stage3ShotsUsedEl.textContent = `${stage3ShotsUsed}`;
+            stage3Modal.classList.remove('hidden');
+            stage3Modal.classList.add('flex');
+            statusTextEl.textContent = 'Wyzwanie ukończone — zrób zrzut ekranu!';
+            showToast('Brawo! 10 stabilnych okrążeń wokół Księżyca zaliczone!');
+          }
+          return;
+        }
+
         if (hitCount >= PLANETS.length) {
           if (stage === 1) {
             paused = true;
@@ -452,12 +589,19 @@
         } else if (shotsLeft <= 0 && comets.length === 0) {
           gameOver = true;
           statusTextEl.textContent = `PRZEGRANA (Etap ${stage}: ${hitCount}/4)`;
-          showToast('Brak strzałów i komet w locie — kliknij „Nowa gra”!');
+          showToast('Brak strzałów i komet w locie — kliknij „Etap od początku”!');
         }
       }
 
       function resetGame() {
-        // W etapie 2 przycisk "Nowa gra" restartuje tylko obecny (drugi) etap
+        // W etapie 3 przycisk "Etap od początku" restartuje tylko Etap 3
+        if (stage === 3) {
+          startStage3();
+          showToast('Etap 3 zrestartowany!');
+          return;
+        }
+
+        // W etapie 2 przycisk "Etap od początku" restartuje tylko obecny (drugi) etap
         if (stage === 2) {
           hitCount = 0;
           shotsLeft = MAX_SHOTS;
@@ -489,6 +633,8 @@
         stage1Modal.classList.remove('flex');
         stage2Modal.classList.add('hidden');
         stage2Modal.classList.remove('flex');
+        stage3Modal.classList.add('hidden');
+        stage3Modal.classList.remove('flex');
         comets = [];
         particles = [];
         INNER_PLANETS.forEach((p, idx) => {
@@ -514,9 +660,35 @@
           return;
         }
         if (gameOver) {
-          showToast('Gra zakończona — kliknij „Nowa gra”!');
+          showToast('Gra zakończona — kliknij „Etap od początku”!');
           return;
         }
+        if (stage === 3) {
+          // W Etapie 3 strzały są odnawialne (można próbować dowolną liczbę razy)
+          if (shotsLeft <= 0) {
+            shotsLeft = MAX_SHOTS;
+          }
+          shotsLeft--;
+          stage3ShotsUsed++;
+          updateHud();
+          comets.push({
+            x: wx,
+            y: wy,
+            vx,
+            vy,
+            trail: [{ x: wx, y: wy }],
+            alive: true,
+            inMoonZone: false,
+            lastMoonAngle: null,
+            moonOrbitAccum: 0,
+            minDistM: Infinity,
+            maxDistM: 0,
+            orbitsDone: 0
+          });
+          statusTextEl.textContent = `Satelita wystrzelony! Próba nr ${stage3ShotsUsed}`;
+          return;
+        }
+
         if (shotsLeft <= 0) {
           showToast(`Wykorzystałeś już wszystkie ${MAX_SHOTS} strzałów w tym etapie!`);
           return;
@@ -570,9 +742,31 @@
         }
       }
 
-      // Obliczenie przyspieszenia grawitacyjnego od Słońca oraz asysty grawitacyjnej planet
-      function getAccel(x, y) {
-        const r2 = x * x + y * y + 0.0004; // miękkie ograniczenie przy środku
+      // Obliczenie przyspieszenia grawitacyjnego (Etap 1-2: Słońce + planety, Etap 3: Ziemia + Księżyc)
+      function getAccel(x, y, mAngle = moonAngle) {
+        if (stage === 3) {
+          // Grawitacja Ziemi w centrum (0, 0)
+          const r2E = x * x + y * y + 0.002;
+          const rE = Math.sqrt(r2E);
+          const aE = -G_EARTH / r2E;
+          let ax = aE * (x / rE);
+          let ay = aE * (y / rE);
+
+          // Grawitacja Księżyca krążącego po orbicie kołowej
+          const mx = Math.cos(mAngle) * R_MOON;
+          const my = Math.sin(mAngle) * R_MOON;
+          const dxM = x - mx;
+          const dyM = y - my;
+          const d2M = dxM * dxM + dyM * dyM + 0.0025;
+          const dM = Math.sqrt(d2M);
+          const aM = -G_MOON / d2M;
+          ax += aM * (dxM / dM);
+          ay += aM * (dyM / dM);
+
+          return { ax, ay };
+        }
+
+        const r2 = x * x + y * y + 0.0004;
         const r = Math.sqrt(r2);
         const a = -G_SUN / r2;
         let ax = a * (x / r);
@@ -599,9 +793,15 @@
         return { ax, ay };
       }
 
+      // Normalizacja różnicy kątów do zakresu [-PI, PI]
+      function normalizeAngleDelta(d) {
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        return d;
+      }
+
       // Aktualizacja fizyki
       function update(dt) {
-        // Płynne skalowanie widoku (np. podczas przejścia z Etapu 1 do Etapu 2)
         if (Math.abs(scale - targetScale) > 0.05) {
           scale += (targetScale - scale) * Math.min(1, dt * 2.2);
         } else {
@@ -609,6 +809,138 @@
         }
 
         if (paused) return;
+
+        if (stage === 3) {
+          const simDt = dt * 0.85;
+          const subSteps = 8;
+          const h = simDt / subSteps;
+
+          for (let s = 0; s < subSteps; s++) {
+            moonAngle += MOON_OMEGA * h;
+            const mx = Math.cos(moonAngle) * R_MOON;
+            const my = Math.sin(moonAngle) * R_MOON;
+            const mvx = -Math.sin(moonAngle) * R_MOON * MOON_OMEGA;
+            const mvy = Math.cos(moonAngle) * R_MOON * MOON_OMEGA;
+
+            for (const c of comets) {
+              if (!c.alive) continue;
+
+              const a1 = getAccel(c.x, c.y, moonAngle);
+              c.vx += a1.ax * h * 0.5;
+              c.vy += a1.ay * h * 0.5;
+              c.x += c.vx * h;
+              c.y += c.vy * h;
+              const a2 = getAccel(c.x, c.y, moonAngle);
+              c.vx += a2.ax * h * 0.5;
+              c.vy += a2.ay * h * 0.5;
+
+              // Kolizja z Ziemią
+              const distE = Math.hypot(c.x, c.y);
+              if (distE < 0.095) {
+                c.alive = false;
+                if (c.inMoonZone) {
+                  stage3BestProgress = 0;
+                  updateHud();
+                }
+                spawnExplosion(c.x, c.y, '#38bdf8', 26);
+                showToast('Satelita rozbił się o Ziemię! Spróbuj ponownie.');
+                statusTextEl.textContent = 'Kolizja z Ziemią — spróbuj ponownie!';
+                continue;
+              }
+
+              // Kolizja z Księżycem
+              const dxM = c.x - mx;
+              const dyM = c.y - my;
+              const distM = Math.hypot(dxM, dyM);
+              if (distM < 0.06) {
+                c.alive = false;
+                if (c.inMoonZone) {
+                  stage3BestProgress = 0;
+                  updateHud();
+                }
+                spawnExplosion(c.x, c.y, '#cbd5e1', 26);
+                showToast('Satelita uderzył w Księżyc! Spróbuj wejść nieco wyżej.');
+                statusTextEl.textContent = 'Kolizja z Księżycem — spróbuj ponownie!';
+                continue;
+              }
+
+              // Prędkość względna i energia specyficzna względem Księżyca: E = v_rel^2 / 2 - G_Moon / r_rel
+              const rvx = c.vx - mvx;
+              const rvy = c.vy - mvy;
+              const vRel2 = rvx * rvx + rvy * rvy;
+              const specificEnergy = 0.5 * vRel2 - G_MOON / Math.max(distM, 0.02);
+              const isCaptured = distM < MOON_CAPTURE_R && specificEnergy < 0;
+
+              // Zliczanie okrążeń wyłącznie dla grawitacyjnie związanego satelity Księżyca
+              if (isCaptured) {
+                const ang = Math.atan2(dyM, dxM);
+                if (!c.inMoonZone) {
+                  c.inMoonZone = true;
+                  c.lastMoonAngle = ang;
+                  c.moonOrbitAccum = 0;
+                  c.minDistM = distM;
+                  c.maxDistM = distM;
+                  c.orbitsDone = 0;
+                } else {
+                  const delta = normalizeAngleDelta(ang - c.lastMoonAngle);
+                  c.moonOrbitAccum += delta;
+                  c.lastMoonAngle = ang;
+                  if (distM < c.minDistM) c.minDistM = distM;
+                  if (distM > c.maxDistM) c.maxDistM = distM;
+
+                  if (Math.abs(c.moonOrbitAccum) >= Math.PI * 2) {
+                    if (c.maxDistM < MOON_CAPTURE_R * 0.9 && c.minDistM > 0.085) {
+                      c.orbitsDone++;
+                    }
+                    c.moonOrbitAccum = 0;
+                    c.minDistM = Infinity;
+                    c.maxDistM = 0;
+                  }
+                }
+                const progress = Math.min(1.0, (c.orbitsDone + Math.abs(c.moonOrbitAccum) / (Math.PI * 2)) / REQUIRED_MOON_ORBITS);
+                stage3BestProgress = progress;
+                if (progress > stage3MaxProgress) stage3MaxProgress = progress;
+                updateHud();
+                statusTextEl.textContent = `Okrążenia: ${c.orbitsDone}/${REQUIRED_MOON_ORBITS} (${Math.round(progress * 100)}%)`;
+              } else if (c.inMoonZone) {
+                // Utrata związania grawitacyjnego lub wylot ze strefy Księżyca — reset bieżącego licznika (Max zostaje!)
+                c.inMoonZone = false;
+                c.lastMoonAngle = null;
+                c.moonOrbitAccum = 0;
+                c.minDistM = Infinity;
+                c.maxDistM = 0;
+                c.orbitsDone = 0;
+                stage3BestProgress = 0;
+                updateHud();
+                statusTextEl.textContent = 'Sonda uciekła z orbity Księżyca — 0%';
+              }
+
+              // Usunięcie satelity, który uciekł bardzo daleko
+              if (distE > 4.2) {
+                c.alive = false;
+                statusTextEl.textContent = 'Satelita uciekł w przestrzeń — spróbuj ponownie!';
+              }
+            }
+          }
+
+          for (const c of comets) {
+            if (!c.alive) continue;
+            c.trail.push({ x: c.x, y: c.y });
+            if (c.trail.length > 150) c.trail.shift();
+          }
+
+          comets = comets.filter((c) => c.alive);
+
+          for (const pt of particles) {
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.life -= pt.decay;
+          }
+          particles = particles.filter((pt) => pt.life > 0);
+
+          checkGameEnd();
+          return;
+        }
 
         const simDt = dt * timeScale * 0.45;
 
@@ -619,7 +951,7 @@
           p.angle += (Math.PI * 2 * simDt * speedBoost) / p.period;
         }
 
-        // Ruch pasa planetoid (widoczny na obu etapach) oraz pasa Kuipera (Etap 2)
+        // Ruch pasa planetoid oraz pasa Kuipera (Etap 2)
         for (const ast of ASTEROID_BELT) {
           ast.angle += ast.speed * simDt * (stage === 1 ? 0.25 : 0.8);
         }
@@ -750,6 +1082,11 @@
           ctx.fill();
         }
 
+        if (stage === 3) {
+          drawStage3();
+          return;
+        }
+
         // Orbity bieżących planet
         for (const p of PLANETS) {
           ctx.beginPath();
@@ -784,7 +1121,6 @@
         ctx.setLineDash([7, 6]);
 
         if (stage === 1) {
-          // Etap 1: granica pasa planetoid (poza Marsem: 1,58 au)
           ctx.beginPath();
           ctx.arc(centerX, centerY, 1.58 * scale, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(186, 230, 253, 0.3)';
@@ -797,7 +1133,6 @@
           ctx.lineWidth = 1.5;
           ctx.stroke();
         } else {
-          // Etap 2: granica pasa Kuipera (za Neptunem: 30,8 au)
           ctx.beginPath();
           ctx.arc(centerX, centerY, 30.8 * scale, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(186, 230, 253, 0.3)';
@@ -831,7 +1166,6 @@
           if (p.destroyed) continue;
           const pos = worldToScreen(Math.cos(p.angle) * p.r, Math.sin(p.angle) * p.r);
 
-          // Pierścienie Saturna w etapie 2
           if (p.hasRings) {
             ctx.save();
             ctx.translate(pos.x, pos.y);
@@ -857,7 +1191,6 @@
         for (const c of comets) {
           const pos = worldToScreen(c.x, c.y);
 
-          // Ślad orbitalny
           if (c.trail.length > 1) {
             ctx.beginPath();
             const start = worldToScreen(c.trail[0].x, c.trail[0].y);
@@ -870,7 +1203,7 @@
             ctx.lineWidth = 1.6;
             ctx.stroke();
           }
-          // Warkocz komety (zawsze skierowany OD Słońca, dłuższy i jaśniejszy bliżej gwiazdy!)
+
           const dx = c.x;
           const dy = c.y;
           const dist = Math.hypot(dx, dy) + 0.001;
@@ -894,7 +1227,6 @@
           ctx.lineTo(endX, endY);
           ctx.stroke();
 
-          // Jądro komety
           ctx.fillStyle = '#e0f2fe';
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, 4, 0, Math.PI * 2);
@@ -912,43 +1244,183 @@
         ctx.globalAlpha = 1;
 
         // Linia celowania (proca)
-        if (isAiming) {
-          const vx = (aimStart.x - aimCurrent.x) * 0.011;
-          const vy = (aimStart.y - aimCurrent.y) * 0.011;
-          const wStart = screenToWorld(aimStart.x, aimStart.y);
+        drawAimGuide();
+      }
 
-          // Podgląd początku trajektorii
-          ctx.beginPath();
-          ctx.moveTo(aimStart.x, aimStart.y);
-          let px = wStart.x, py = wStart.y, pvx = vx, pvy = vy;
-          for (let i = 0; i < 45; i++) {
-            const a = getAccel(px, py);
-            pvx += a.ax * 0.03;
-            pvy += a.ay * 0.03;
-            px += pvx * 0.03;
-            py += pvy * 0.03;
-            const sp = worldToScreen(px, py);
-            ctx.lineTo(sp.x, sp.y);
+      // Rysowanie Etapu 3: układ Ziemia–Księżyc
+      function drawStage3() {
+        const moonPosWorld = {
+          x: Math.cos(moonAngle) * R_MOON,
+          y: Math.sin(moonAngle) * R_MOON
+        };
+        const moonPos = worldToScreen(moonPosWorld.x, moonPosWorld.y);
+
+        // Przerywana orbita Księżyca wokół Ziemi
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, R_MOON * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Pierścień startowy wokół Ziemi (strefa wystrzelenia satelity)
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, EARTH_LAUNCH_MAX * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Strefa dominacji grawitacyjnej Księżyca (strefa orbity)
+        ctx.beginPath();
+        ctx.arc(moonPos.x, moonPos.y, MOON_CAPTURE_R * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Delikatne wypełnienie strefy Księżyca
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.05)';
+        ctx.beginPath();
+        ctx.arc(moonPos.x, moonPos.y, MOON_CAPTURE_R * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ziemia w centrum (poświata atmosfery)
+        const earthR = Math.max(18, 0.095 * scale);
+        const atmGrad = ctx.createRadialGradient(centerX, centerY, earthR * 0.7, centerX, centerY, earthR * 1.9);
+        atmGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+        atmGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = atmGrad;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, earthR * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Kula Ziemi
+        const earthGrad = ctx.createRadialGradient(centerX - earthR * 0.3, centerY - earthR * 0.3, 2, centerX, centerY, earthR);
+        earthGrad.addColorStop(0, '#38bdf8');
+        earthGrad.addColorStop(0.55, '#0284c7');
+        earthGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = earthGrad;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, earthR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Zielone kontynenty (stylizowane)
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.7)';
+        ctx.beginPath();
+        ctx.arc(centerX - earthR * 0.28, centerY - earthR * 0.15, earthR * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(centerX + earthR * 0.22, centerY + earthR * 0.22, earthR * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.9)';
+        ctx.fillText('Ziemia', centerX, centerY + earthR + 16);
+
+        // Księżyc
+        const moonR = Math.max(10, 0.055 * scale);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(moonPos.x, moonPos.y, moonR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Kratery na Księżycu
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.6)';
+        ctx.beginPath();
+        ctx.arc(moonPos.x - moonR * 0.32, moonPos.y - moonR * 0.22, moonR * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(moonPos.x + moonR * 0.28, moonPos.y + moonR * 0.18, moonR * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.9)';
+        ctx.fillText('Księżyc', moonPos.x, moonPos.y - moonR - 8);
+
+        // Satelity i ich ślady
+        for (const c of comets) {
+          const pos = worldToScreen(c.x, c.y);
+
+          if (c.trail.length > 1) {
+            ctx.beginPath();
+            const start = worldToScreen(c.trail[0].x, c.trail[0].y);
+            ctx.moveTo(start.x, start.y);
+            for (let i = 1; i < c.trail.length; i++) {
+              const tp = worldToScreen(c.trail[i].x, c.trail[i].y);
+              ctx.lineTo(tp.x, tp.y);
+            }
+            ctx.strokeStyle = c.inMoonZone
+              ? 'rgba(251, 191, 36, 0.7)'
+              : 'rgba(56, 189, 248, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
           }
-          ctx.setLineDash([5, 5]);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.setLineDash([]);
 
-          // Naciąg procy
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-          ctx.lineWidth = 2;
+          // Korpus satelity
+          ctx.fillStyle = c.inMoonZone ? '#fcd34d' : '#e0f2fe';
           ctx.beginPath();
-          ctx.moveTo(aimStart.x, aimStart.y);
-          ctx.lineTo(aimCurrent.x, aimCurrent.y);
-          ctx.stroke();
-
-          ctx.fillStyle = '#e0f2fe';
-          ctx.beginPath();
-          ctx.arc(aimStart.x, aimStart.y, 5, 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, 4.5, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // Cząsteczki wybuchu
+        for (const pt of particles) {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Linia celowania (proca)
+        drawAimGuide();
+      }
+
+      function drawAimGuide() {
+        if (!isAiming) return;
+        const f = getLaunchFactor();
+        const vx = (aimStart.x - aimCurrent.x) * f;
+        const vy = (aimStart.y - aimCurrent.y) * f;
+        const wStart = screenToWorld(aimStart.x, aimStart.y);
+
+        // Podgląd początku trajektorii
+        ctx.beginPath();
+        ctx.moveTo(aimStart.x, aimStart.y);
+        let px = wStart.x, py = wStart.y, pvx = vx, pvy = vy;
+        let simMoonAng = moonAngle;
+        const stepDt = stage === 3 ? 0.025 : 0.03;
+        const steps = stage === 3 ? 65 : 45;
+        for (let i = 0; i < steps; i++) {
+          if (stage === 3) simMoonAng += MOON_OMEGA * stepDt;
+          const a = getAccel(px, py, simMoonAng);
+          pvx += a.ax * stepDt;
+          pvy += a.ay * stepDt;
+          px += pvx * stepDt;
+          py += pvy * stepDt;
+          const sp = worldToScreen(px, py);
+          ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Naciąg procy
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(aimStart.x, aimStart.y);
+        ctx.lineTo(aimCurrent.x, aimCurrent.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(aimStart.x, aimStart.y, 5, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // Obsługa myszy i dotyku
@@ -962,9 +1434,10 @@
         };
       }
 
-      // Przelicznik siły procy (w etapie 2 jeszcze większa prędkość strzału dla układu zewnętrznego)
       function getLaunchFactor() {
-        return stage === 1 ? 0.011 : 0.012;
+        if (stage === 1) return 0.011;
+        if (stage === 2) return 0.012;
+        return 0.014; // Etap 3: wygodna prędkość startowa z orbity Ziemi
       }
 
       function onDown(e) {
@@ -976,18 +1449,24 @@
         }
         const pos = getPointerPos(e);
         const wPos = screenToWorld(pos.x, pos.y);
-        const distAu = Math.hypot(wPos.x, wPos.y);
+        const dist = Math.hypot(wPos.x, wPos.y);
 
         if (stage === 1) {
-          if (distAu < 1.58) {
+          if (dist < 1.58) {
             showToast('Strzelaj z pasa planetoid (poza Marsem)!');
             return;
           }
-        } else {
-          const inAsteroidBelt = distAu >= 2.2 && distAu <= 3.3;
-          const beyondNeptune = distAu >= 30.8;
+        } else if (stage === 2) {
+          const inAsteroidBelt = dist >= 2.2 && dist <= 3.3;
+          const beyondNeptune = dist >= 30.8;
           if (!inAsteroidBelt && !beyondNeptune) {
             showToast('Strzelaj z pasa asteroid (2,2–3,3 au) lub za Neptunem!');
+            return;
+          }
+        } else {
+          // Etap 3: strzelamy z pierścienia startowego wokół Ziemi
+          if (dist < EARTH_LAUNCH_MIN || dist > EARTH_LAUNCH_MAX) {
+            showToast('Wystrzel satelitę z niebieskiego pierścienia wokół Ziemi!');
             return;
           }
         }
@@ -1022,6 +1501,7 @@
       canvas.addEventListener('touchstart', onDown, { passive: true });
       window.addEventListener('touchmove', onMove, { passive: false });
       window.addEventListener('touchend', onUp);
+
       btnNewGame.addEventListener('click', resetGame);
       btnNextStage.addEventListener('click', () => {
         stage1Modal.classList.add('hidden');
@@ -1030,12 +1510,57 @@
         startStage2();
       });
 
+      btnStage3.addEventListener('click', () => {
+        startStage3();
+      });
+
       btnRestartAll.addEventListener('click', () => {
         stage = 1;
         resetGame();
       });
 
+      btnRestartFromStage3.addEventListener('click', () => {
+        stage = 1;
+        resetGame();
+      });
+
       window.addEventListener('resize', resize);
+
+      // Ukryte skróty klawiaturowe dla nauczyciela (Ctrl + Shift + 1 / 2 / 3 / 0)
+      window.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (!e.ctrlKey || !e.shiftKey) return;
+
+        if (e.key === '1' || e.code === 'Digit1') {
+          e.preventDefault();
+          stage = 1;
+          resetGame();
+          showToast('Tryb nauczyciela: Etap 1');
+        } else if (e.key === '2' || e.code === 'Digit2') {
+          e.preventDefault();
+          stage1Modal.classList.add('hidden');
+          stage1Modal.classList.remove('flex');
+          stage2Modal.classList.add('hidden');
+          stage2Modal.classList.remove('flex');
+          stage3Modal.classList.add('hidden');
+          stage3Modal.classList.remove('flex');
+          gameOver = false;
+          paused = false;
+          startStage2();
+          showToast('Tryb nauczyciela: Etap 2');
+        } else if (e.key === '3' || e.code === 'Digit3') {
+          e.preventDefault();
+          startStage3();
+          showToast('Tryb nauczyciela: Etap 3');
+        } else if (e.key === '0' || e.code === 'Digit0') {
+          e.preventDefault();
+          studentNameEl.value = 'Nauczyciel';
+          studentNumberEl.value = '0';
+          statusTextEl.textContent = 'Tryb nauczyciela: gotowy do strzału';
+          showToast('Tryb nauczyciela: uzupełniono dane');
+        }
+      });
 
       let lastTime = performance.now();
       function loop(now) {
@@ -1055,5 +1580,8 @@
     })();
   </script>
 
+  <footer class="fixed bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-xs text-slate-400 text-center whitespace-nowrap">
+    &copy; Wacław Libront * Bobowa 2026
+  </footer>
 </body>
 </html>
