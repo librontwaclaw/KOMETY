@@ -685,7 +685,7 @@
             maxDistM: 0,
             orbitsDone: 0
           });
-          statusTextEl.textContent = `Satelita wystrzelony! Próba nr ${stage3ShotsUsed}`;
+          statusTextEl.textContent = `Satelita nr ${stage3ShotsUsed}`;
           return;
         }
 
@@ -843,8 +843,8 @@
                   updateHud();
                 }
                 spawnExplosion(c.x, c.y, '#38bdf8', 26);
-                showToast('Satelita rozbił się o Ziemię! Spróbuj ponownie.');
-                statusTextEl.textContent = 'Kolizja z Ziemią — spróbuj ponownie!';
+                showToast('Satelita rozbił się o Ziemię!');
+                statusTextEl.textContent = 'Kolizja z Ziemią!';
                 continue;
               }
 
@@ -860,7 +860,7 @@
                 }
                 spawnExplosion(c.x, c.y, '#cbd5e1', 26);
                 showToast('Satelita uderzył w Księżyc! Spróbuj wejść nieco wyżej.');
-                statusTextEl.textContent = 'Kolizja z Księżycem — spróbuj ponownie!';
+                statusTextEl.textContent = 'Kolizja z Księżycem!';
                 continue;
               }
 
@@ -918,7 +918,7 @@
               // Usunięcie satelity, który uciekł bardzo daleko
               if (distE > 4.2) {
                 c.alive = false;
-                statusTextEl.textContent = 'Satelita uciekł w przestrzeń — spróbuj ponownie!';
+                statusTextEl.textContent = 'Satelita uciekł w przestrzeń!';
               }
             }
           }
